@@ -1,0 +1,49 @@
+﻿@model Tahmeesa.Models.Order
+@using System.Globalization
+@{
+    ViewData["Title"] = "تعديل الطلب";
+    var unitPrice = Model.Product?.Price ?? 0m;
+    var maxEditable = Math.Min(50, (Model.Product?.StockQuantity ?? 0) + Model.Quantity);
+}
+
+<div class="form-card wide">
+    <h1>تعديل طلب #@Model.Id</h1>
+    <p class="form-subtitle">
+        @(Model.Product?.Name ?? "المنتج") — سعر الوحدة: <strong>@unitPrice.ToString("0.00") ج.م</strong>
+        (أقصى كمية متاحة للتعديل: @maxEditable)
+    </p>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="needs-custom-validation" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label for="orderQuantity" class="form-label">الكمية الجديدة</label>
+            <input id="orderQuantity"
+                   name="quantity"
+                   type="number"
+                   class="form-control"
+                   value="@Model.Quantity"
+                   min="1"
+                   max="@maxEditable"
+                   data-unit-price="@unitPrice.ToString(CultureInfo.InvariantCulture)"
+                   required />
+            <span asp-validation-for="Quantity" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="notes" class="form-label">الملاحظات</label>
+            <textarea id="notes" name="notes" class="form-control" maxlength="200">@Model.Notes</textarea>
+            <span asp-validation-for="Notes" class="field-error"></span>
+        </div>
+
+        <div class="summary-box">
+            <span>الإجمالي بعد التعديل:</span>
+            <span class="total-num" id="liveTotal">@((unitPrice * Model.Quantity).ToString("0.00")) ج.م</span>
+        </div>
+
+        <div class="card-actions">
+            <button type="submit" class="btn btn-primary">حفظ التعديل</button>
+            <a asp-action="Index" class="btn btn-ghost">رجوع للطلبات</a>
+        </div>
+    </form>
+</div>

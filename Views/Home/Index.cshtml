@@ -1,0 +1,154 @@
+﻿@model IEnumerable<Tahmeesa.Models.Product>
+@{
+    ViewData["Title"] = "الرئيسية";
+    bool isAuth = User.Identity?.IsAuthenticated == true;
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+@if (isAuth && isAdmin)
+{
+    <section class="hero">
+        <div class="hero-text">
+            <span class="eyebrow">لوحة تحكم الإدارة · Admin</span>
+            <h1>أهلاً بيك في إدارة تحميصة</h1>
+            <p>تابع مبيعات المحل، راقب المخزون، وضيف أو عدّل أصناف البن والمشروبات بكل سهولة من مكان واحد.</p>
+            <div class="hero-actions">
+                <a asp-controller="Products" asp-action="Create" class="btn btn-primary">+ إضافة منتج جديد</a>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-outline">إدارة المنيو</a>
+                <a asp-controller="Orders" asp-action="Index" class="btn btn-ghost">كل الطلبات</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <img src="~/images/tahmeesa-logo-full.png" alt="Tahmeesa Coffee Roasters" asp-append-version="true" />
+        </div>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">إجمالي المنتجات</div>
+            <div class="stat-value">@ViewBag.TotalProducts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">إجمالي الطلبات</div>
+            <div class="stat-value">@ViewBag.TotalOrders</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">إجمالي الإيرادات</div>
+            <div class="stat-value accent">@(((decimal)ViewBag.TotalRevenue).ToString("0.00")) ج.م</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">منتجات قاربت على النفاد (≤10)</div>
+            <div class="stat-value">@ViewBag.LowStockCount</div>
+        </div>
+    </section>
+}
+else if (isAuth)
+{
+    <section class="hero">
+        <div class="hero-text">
+            <span class="eyebrow">أهلاً يا صديق القهوة · User</span>
+            <h1>فنجانك المظبوط مستنيك</h1>
+            <p>اختار من بين أجود أنواع البن المحمص طازج أو اطلب مشروبك الساخن والبارد، وتابع أو عدّل طلباتك في أي وقت.</p>
+            <div class="hero-actions">
+                <a asp-controller="Products" asp-action="Index" class="btn btn-primary">تصفح المنيو واطلب</a>
+                <a asp-controller="Orders" asp-action="Index" class="btn btn-outline">طلباتي ومشترياتي</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <img src="~/images/tahmeesa-logo-full.png" alt="Tahmeesa Coffee Roasters" asp-append-version="true" />
+        </div>
+    </section>
+
+    <section class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+        <div class="stat-card">
+            <div class="stat-label">عدد طلباتك الحالية</div>
+            <div class="stat-value">@ViewBag.MyOrdersCount</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">إجمالي مشترياتك</div>
+            <div class="stat-value accent">@(((decimal)ViewBag.MyTotalSpent).ToString("0.00")) ج.م</div>
+        </div>
+    </section>
+}
+else
+{
+    <section class="hero">
+        <div class="hero-text">
+            <span class="eyebrow">مطحنة وكافيه تحميصة</span>
+            <h1>بن طازج وقهوة على أصولها</h1>
+            <p>بن محمّص بدرجات مختلفة حسب ذوقك، وقهوة تركي وفرنساوي ومشروبات باردة معمولة بمزاج هادي. سجّل دخولك عشان تطلب.</p>
+            <div class="hero-actions">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary">ابدأ واطلب دلوقتي</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline">تسجيل الدخول</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <img src="~/images/tahmeesa-logo-full.png" alt="Tahmeesa Coffee Roasters" asp-append-version="true" />
+        </div>
+    </section>
+}
+
+<section>
+    <div class="page-header">
+        <div>
+            <h2>تشكيلة تحميصة</h2>
+            <p>فلتر سريع بين أنواع البن والمشروبات من غير إعادة تحميل للصفحة</p>
+        </div>
+        <div class="filter-pills">
+            <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+            <button type="button" class="filter-btn" data-filter="Coffee Beans">أنواع البن</button>
+            <button type="button" class="filter-btn" data-filter="Drinks">مشروبات</button>
+        </div>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+        @foreach (var item in Model.Take(6))
+        {
+            var isBeans = item.Category == "Coffee Beans";
+            <article class="product-card" data-category="@item.Category" data-name="@item.Name @item.Details">
+                <div>
+                    <div class="card-top">
+                        <span class="badge @(isBeans ? "badge-beans" : "badge-drinks")">
+                            @(isBeans ? "أنواع البن" : "مشروبات")
+                        </span>
+                        @if (item.StockQuantity == 0)
+                        {
+                            <span class="badge badge-out">نفد</span>
+                        }
+                        else if (item.StockQuantity <= 10)
+                        {
+                            <span class="badge badge-low">متبقي @item.StockQuantity</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-stock">متوفر</span>
+                        }
+                    </div>
+                    <h3>@item.Name</h3>
+                    <p class="product-desc">@item.Details</p>
+                </div>
+
+                <div class="card-footer">
+                    <div class="price">@item.Price.ToString("0.00") <span>ج.م</span></div>
+                    <div class="card-actions">
+                        @if (isAuth && !isAdmin && item.StockQuantity > 0)
+                        {
+                            <a asp-controller="Orders" asp-action="Create" asp-route-productId="@item.Id" class="btn btn-primary btn-sm">اطلب الآن</a>
+                        }
+                        else if (isAuth && isAdmin)
+                        {
+                            <a asp-controller="Products" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline btn-sm">تعديل</a>
+                        }
+                        else if (!isAuth)
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-ghost btn-sm">سجّل لتطلب</a>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+    <div class="empty-state" id="noProductsMsg" style="display:none; margin-top:20px;">
+        <h3>مفيش منتجات في التصنيف ده حالياً</h3>
+    </div>
+</section>

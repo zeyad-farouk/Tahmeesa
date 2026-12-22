@@ -1,0 +1,71 @@
+﻿@model Tahmeesa.Models.Order
+@using System.Globalization
+@{
+    ViewData["Title"] = "تأكيد الطلب";
+    var product = ViewBag.Product as Tahmeesa.Models.Product;
+    int maxQty = product != null ? Math.Min(50, product.StockQuantity) : 1;
+}
+
+<div class="form-card wide">
+    @if (product != null)
+    {
+        <div class="card-top">
+            <span class="badge @(product.Category == "Coffee Beans" ? "badge-beans" : "badge-drinks")">
+                @(product.Category == "Coffee Beans" ? "أنواع البن" : "مشروبات")
+            </span>
+            <span class="badge @(product.StockQuantity > 0 ? "badge-stock" : "badge-out")">
+                المتاح بالمخزون: @product.StockQuantity
+            </span>
+        </div>
+
+        <h1>طلب: @product.Name</h1>
+        <p class="form-subtitle">@product.Details — سعر الوحدة: <strong>@product.Price.ToString("0.00") ج.م</strong></p>
+
+        @if (product.StockQuantity == 0)
+        {
+            <div class="validation-summary">المنتج غير متوفر في المخزون حالياً.</div>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-ghost">رجوع للمنيو</a>
+        }
+        else
+        {
+            <form asp-action="Create" method="post" class="needs-custom-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@product.Id" />
+
+                <div class="form-group">
+                    <label for="orderQuantity" class="form-label">الكمية المطلوبة</label>
+                    <input id="orderQuantity"
+                           name="quantity"
+                           type="number"
+                           class="form-control"
+                           value="@Model.Quantity"
+                           min="1"
+                           max="@maxQty"
+                           data-unit-price="@product.Price.ToString(CultureInfo.InvariantCulture)"
+                           required />
+                    <span asp-validation-for="Quantity" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes" class="form-label">ملاحظاتك (درجة السكر / الطحن / التحميص)</label>
+                    <textarea id="notes"
+                      name="notes"
+                      class="form-control"
+                      maxlength="200"
+                      placeholder="مثال: مظبوطة وش تقيل — أو مطحون ناعم تحميص وسط">@Model.Notes</textarea>
+                    <span asp-validation-for="Notes" class="field-error"></span>
+                </div>
+
+                <div class="summary-box">
+                    <span>الإجمالي المتوقع:</span>
+                    <span class="total-num" id="liveTotal">@((product.Price * Model.Quantity).ToString("0.00")) ج.م</span>
+                </div>
+
+                <div class="card-actions">
+                    <button type="submit" class="btn btn-primary">تأكيد الطلب</button>
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-ghost">إلغاء</a>
+                </div>
+            </form>
+        }
+    }
+</div>

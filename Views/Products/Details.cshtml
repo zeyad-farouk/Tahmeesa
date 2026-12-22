@@ -1,0 +1,46 @@
+﻿@model Tahmeesa.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+    bool isAdmin = User.IsInRole("Admin");
+    bool isBeans = Model.Category == "Coffee Beans";
+}
+
+<div class="form-card wide">
+    <div class="card-top">
+        <span class="badge @(isBeans ? "badge-beans" : "badge-drinks")">
+            @(isBeans ? "أنواع البن" : "مشروبات")
+        </span>
+        <span class="badge @(Model.StockQuantity == 0 ? "badge-out" : Model.StockQuantity <= 10 ? "badge-low" : "badge-stock")">
+            المتوفر: @Model.StockQuantity
+        </span>
+    </div>
+
+    <h1>@Model.Name</h1>
+    <p class="form-subtitle">@Model.Details</p>
+
+    <div class="detail-row">
+        <span class="detail-label">التصنيف</span>
+        <span>@(isBeans ? "بن (بالوزن / درجة التحميص)" : "مشروب طازج")</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">السعر للوحدة</span>
+        <span class="price">@Model.Price.ToString("0.00") <span>ج.م</span></span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">حالة المخزون</span>
+        <span>@(Model.StockQuantity > 0 ? $"{Model.StockQuantity} متاح" : "غير متوفر حالياً")</span>
+    </div>
+
+    <div class="card-actions" style="margin-top: 26px;">
+        @if (isAdmin)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">تعديل المنتج</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">حذف المنتج</a>
+        }
+        else if (Model.StockQuantity > 0)
+        {
+            <a asp-controller="Orders" asp-action="Create" asp-route-productId="@Model.Id" class="btn btn-primary">اطلب الآن</a>
+        }
+        <a asp-action="Index" class="btn btn-ghost">رجوع للمنيو</a>
+    </div>
+</div>

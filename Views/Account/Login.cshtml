@@ -1,0 +1,43 @@
+﻿@model Tahmeesa.Models.LoginViewModel
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+}
+
+<div class="form-card">
+    <h1>تسجيل الدخول</h1>
+    <p class="form-subtitle">أهلاً بيك في تحميصة — ادخل حسابك عشان تكمل طلبك أو تدير المنيو.</p>
+
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""]?.Errors.Count > 0)
+    {
+        <div class="validation-summary" asp-validation-summary="ModelOnly"></div>
+    }
+
+    <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="needs-custom-validation" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label asp-for="Email" class="form-label">البريد الإلكتروني</label>
+            <input asp-for="Email" type="email" class="form-control" placeholder="name@example.com" required />
+            <span asp-validation-for="Email" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Password" class="form-label">كلمة المرور</label>
+            <input asp-for="Password" type="password" class="form-control" placeholder="••••••" required minlength="6" />
+            <span asp-validation-for="Password" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input asp-for="RememberMe" type="checkbox" />
+                <span>تذكرني على هذا الجهاز</span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">دخول</button>
+    </form>
+
+    <p class="form-footer-note">
+        لسه معندكش حساب؟ <a asp-action="Register">اعمل حساب جديد</a>
+    </p>
+</div>

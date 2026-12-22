@@ -1,0 +1,91 @@
+﻿@model IEnumerable<Tahmeesa.Models.Product>
+@{
+    ViewData["Title"] = "المنيو";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+@if (isAdmin)
+{
+    @Html.AntiForgeryToken()
+}
+
+<div class="page-header">
+    <div>
+        <h1>منيو تحميصة (<span id="visibleCount">@Model.Count()</span>)</h1>
+        <p>@(isAdmin ? "صلاحيات كاملة لإضافة وتعديل وحذف المنتجات" : "تصفح الأصناف واختار طلبك المفضل")</p>
+    </div>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ إضافة منتج جديد</a>
+    }
+</div>
+
+<div class="toolbar">
+    <div class="filter-pills">
+        <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+        <button type="button" class="filter-btn" data-filter="Coffee Beans">أنواع البن</button>
+        <button type="button" class="filter-btn" data-filter="Drinks">مشروبات</button>
+    </div>
+    <input type="search" id="productSearch" class="search-input" placeholder="ابحث باسم البن أو المشروب..." />
+</div>
+
+<div class="products-grid" id="productsGrid">
+    @foreach (var item in Model)
+    {
+        var isBeans = item.Category == "Coffee Beans";
+        <article class="product-card" data-category="@item.Category" data-name="@item.Name @item.Details">
+            <div>
+                <div class="card-top">
+                    <span class="badge @(isBeans ? "badge-beans" : "badge-drinks")">
+                        @(isBeans ? "أنواع البن" : "مشروبات")
+                    </span>
+                    @if (item.StockQuantity == 0)
+                    {
+                        <span class="badge badge-out">نفد المخزون</span>
+                    }
+                    else if (item.StockQuantity <= 10)
+                    {
+                        <span class="badge badge-low">متبقي @item.StockQuantity</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-stock">متوفر (@item.StockQuantity)</span>
+                    }
+                </div>
+                <h3>@item.Name</h3>
+                <p class="product-desc">@item.Details</p>
+            </div>
+
+            <div class="card-footer">
+                <div class="price">@item.Price.ToString("0.00") <span>ج.م</span></div>
+                <div class="card-actions">
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-ghost btn-sm">تفاصيل</a>
+                    @if (isAdmin)
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline btn-sm">تعديل</a>
+                        <button type="button"
+                                class="btn btn-danger btn-sm"
+                                data-id="@item.Id"
+                                data-name="@item.Name"
+                                onclick="deleteProductAjax(this)">
+                            حذف
+                        </button>
+                    }
+                    else if (item.StockQuantity > 0)
+                    {
+                        <a asp-controller="Orders" asp-action="Create" asp-route-productId="@item.Id" class="btn btn-primary btn-sm">اطلب</a>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-ghost btn-sm" disabled>غير متاح</button>
+                    }
+                </div>
+            </div>
+        </article>
+    }
+</div>
+
+<div class="empty-state" id="noProductsMsg" style="display: @(Model.Any() ? "none" : "block"); margin-top: 20px;">
+    <h3>مفيش نتائج مطابقة لبحثك</h3>
+    <p>جرب تغيّر كلمة البحث أو اختار تصنيف تاني.</p>
+</div>

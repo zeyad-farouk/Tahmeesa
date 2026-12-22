@@ -1,0 +1,30 @@
+﻿@model Tahmeesa.Models.Product
+@{
+    ViewData["Title"] = "تأكيد الحذف";
+}
+
+<div class="form-card">
+    <h1>تأكيد حذف المنتج</h1>
+    <p class="form-subtitle">متأكد إنك عايز تحذف المنتج ده من الداتا بيز نهائياً؟</p>
+
+    <div class="detail-row">
+        <span class="detail-label">الاسم</span>
+        <strong>@Model.Name</strong>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">التصنيف</span>
+        <span>@(Model.Category == "Coffee Beans" ? "أنواع البن" : "مشروبات")</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">السعر</span>
+        <span>@Model.Price.ToString("0.00") ج.م</span>
+    </div>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" style="margin-top: 24px;">
+        @Html.AntiForgeryToken()
+        <div class="card-actions">
+            <button type="submit" class="btn btn-danger">تأكيد الحذف النهائي</button>
+            <a asp-action="Index" class="btn btn-ghost">إلغاء</a>
+        </div>
+    </form>
+</div>

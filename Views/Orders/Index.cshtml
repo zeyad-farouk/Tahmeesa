@@ -1,0 +1,78 @@
+﻿@model IEnumerable<Tahmeesa.Models.Order>
+@using System.Globalization
+@{
+    bool isAdmin = User.IsInRole("Admin");
+    ViewData["Title"] = isAdmin ? "كل الطلبات" : "طلباتي";
+    decimal totalSum = Model.Sum(o => o.TotalPrice);
+}
+
+@Html.AntiForgeryToken()
+
+<div class="page-header">
+    <div>
+        <h1>@(isAdmin ? "إدارة كل الطلبات" : "طلباتي ومشترياتي") (<span id="ordersCountBadge">@Model.Count()</span>)</h1>
+        <p>@(isAdmin ? "كل طلبات العملاء المسجلة في النظام" : "تقدر تعدل أي طلب أو تعمل له استرجاع وإلغاء من غير إعادة تحميل")</p>
+    </div>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-primary">تصفح المنيو</a>
+</div>
+
+<div class="table-wrapper" id="ordersTableWrapper" style="display: @(Model.Any() ? "block" : "none");">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                @if (isAdmin)
+                {
+                    <th>العميل</th>
+                }
+                <th>المنتج</th>
+                <th>الكمية</th>
+                <th>الإجمالي</th>
+                <th>الملاحظات</th>
+                <th>التاريخ</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody id="ordersTableBody">
+            @foreach (var order in Model)
+            {
+                <tr data-order-total="@order.TotalPrice.ToString(CultureInfo.InvariantCulture)">
+                    <td class="muted-cell">@order.Id</td>
+                    @if (isAdmin)
+                    {
+                        <td class="muted-cell">@(order.User?.Email ?? "-")</td>
+                    }
+                    <td>
+                        <strong>@(order.Product?.Name ?? "منتج محذوف")</strong>
+                    </td>
+                    <td>@order.Quantity</td>
+                    <td style="color: var(--accent); font-weight: 700;">@order.TotalPrice.ToString("0.00") ج.م</td>
+                    <td class="muted-cell">@(string.IsNullOrWhiteSpace(order.Notes) ? "—" : order.Notes)</td>
+                    <td class="muted-cell">@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <div class="card-actions">
+                            <a asp-action="Edit" asp-route-id="@order.Id" class="btn btn-outline btn-sm">تعديل</a>
+                            <button type="button"
+                                    class="btn btn-danger btn-sm"
+                                    data-id="@order.Id"
+                                    data-name="@(order.Product?.Name ?? "الطلب")"
+                                    onclick="returnOrderAjax(this)">
+                                استرجاع
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div style="padding: 16px 20px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+        <span class="muted-cell">إجمالي قيمة الطلبات الظاهرة:</span>
+        <strong id="ordersTotalSum" style="color: var(--accent); font-size: 1.15rem;">@totalSum.ToString("0.00") ج.م</strong>
+    </div>
+</div>
+
+<div class="empty-state" id="emptyOrdersBox" style="display: @(Model.Any() ? "none" : "block");">
+    <h3>مفيش طلبات حالياً</h3>
+    <p>افتح المنيو واختار أول طلب ليك من تحميصة.</p>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-primary">اذهب للمنيو</a>
+</div>
